@@ -55,6 +55,20 @@ export function FeedbackCard({ response, onNewSubmission }: FeedbackCardProps) {
               </Text>
               <Group gap="md">
                 <div>
+                  <Badge
+                    color={
+                      response.detalhes.prioridade === "Alta"
+                        ? "red"
+                        : response.detalhes.prioridade === "Média"
+                          ? "yellow"
+                          : "blue"
+                    }
+                    size="sm"
+                  >
+                    {response.detalhes.prioridade}
+                  </Badge>
+                </div>
+                <div>
                   <Text size="xs" c="dimmed">
                     Cidade
                   </Text>

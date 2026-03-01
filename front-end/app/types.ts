@@ -15,6 +15,8 @@ export interface ApiResponse {
   detalhes?: {
     cidade: string;
     valor_por_m2: number;
+    area_m2: number;
+    prioridade: "Alta" | "Média" | "Baixa";
   };
 }
 

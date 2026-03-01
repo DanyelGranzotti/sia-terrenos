@@ -12,11 +12,14 @@
           ]
         }
       },
-      "id": "05952381-fb56-4934-a04a-f8a62de6add0",
+      "id": "cd73e575-ba0c-417e-9018-935978704470",
       "name": "Corretor Cadastrado?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
-      "position": [-48, 1344]
+      "position": [
+        -288,
+        2020
+      ]
     },
     {
       "parameters": {
@@ -41,11 +44,14 @@
         },
         "options": {}
       },
-      "id": "d6520cae-e7e3-4221-8a57-634143e342ad",
+      "id": "0c97db86-5a66-452e-9fa7-1d6a2cef866e",
       "name": "Retorna Requer Cadastro",
       "type": "n8n-nodes-base.set",
       "typeVersion": 2,
-      "position": [240, 1488]
+      "position": [
+        0,
+        2168
+      ]
     },
     {
       "parameters": {
@@ -55,11 +61,14 @@
         "responseCode": 201,
         "options": {}
       },
-      "id": "1ac20273-90a5-4c86-8389-ecbd0c5da97f",
+      "id": "e98ec54c-c2f7-4945-8ba2-96a39bb5d649",
       "name": "Webhook (Recebe Formulário)",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1,
-      "position": [-496, 1340],
+      "position": [
+        -736,
+        2020
+      ],
       "webhookId": "6c168575-8c38-42b3-845e-136ff2da3f2a"
     },
     {
@@ -69,11 +78,14 @@
           "waitForSubWorkflow": true
         }
       },
-      "id": "7927bbbc-cfe8-4b6b-9be9-fb329360b7da",
+      "id": "9f186d4b-f5f8-425d-ad9b-fee1afbd91b7",
       "name": "Verifica Identidade (Sub-Workflow)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1,
-      "position": [-272, 1340]
+      "position": [
+        -512,
+        2020
+      ]
     },
     {
       "parameters": {
@@ -81,21 +93,28 @@
         "text": "=Extraia os dados da descrição do terreno abaixo.\nDescrição: {{ $('Webhook (Recebe Formulário)').item.json.body.descricao }}\nRetorne APENAS um JSON no formato:\n{\"cidade\": \"Nome da Cidade\", \"area_m2\": 0, \"valor_total\": 0}",
         "hasOutputParser": true
       },
-      "id": "17d4eae1-2689-4be3-8ddb-14f29d8d4821",
+      "id": "2bb5db6e-4cd4-482b-854f-2b1cdd7a681a",
       "name": "Basic LLM Chain",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.4,
-      "position": [176, 1088]
+      "position": [
+        -64,
+        1768
+      ]
     },
     {
       "parameters": {
+        "modelName": "models/gemma-3-27b-it",
         "options": {}
       },
-      "id": "effdfaa4-6f01-46a3-a936-f77d841113ac",
+      "id": "7eb5910c-8b69-4425-a2e0-393a59fb746c",
       "name": "Google Gemini Chat Model",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
-      "position": [184, 1312],
+      "position": [
+        -56,
+        1992
+      ],
       "credentials": {
         "googlePalmApi": {
           "id": "wGouvYKFKoCV2Lkz",
@@ -107,21 +126,27 @@
       "parameters": {
         "jsonSchemaExample": "{\n  \"cidade\": \"Nome\",\n  \"area_m2\": 0,\n  \"valor_total\": 0\n}"
       },
-      "id": "a754929c-efe6-4ca3-9c72-06d2093a8f49",
+      "id": "cfecc5ef-3fc9-472c-86c5-bbb29add4363",
       "name": "Structured Output Parser",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
-      "position": [312, 1312]
+      "position": [
+        72,
+        1992
+      ]
     },
     {
       "parameters": {
         "jsCode": "const dadosIA = $input.first().json.output;\n\nconst cidade = dadosIA.cidade || \"Desconhecida\";\nconst area = Number(dadosIA.area_m2) || 0;\nconst valorTotal = Number(dadosIA.valor_total) || 0;\n\nlet valorPorM2 = 0;\nif (area > 0) {\n    valorPorM2 = valorTotal / area;\n}\n\nconst cidadesPrioridade = [\"florianópolis\", \"florianopolis\", \"itapema\", \"bombinhas\", \"balneário camboriú\", \"balneario camboriu\"];\nconst cidadeFormatada = cidade.toLowerCase().trim();\n\nlet prioridade = \"Baixa\";\nif (cidadesPrioridade.includes(cidadeFormatada)) {\n    prioridade = \"Alta\";\n}\n\nreturn {\n    cidade: cidade,\n    area_m2: area,\n    valor_total: valorTotal,\n    valor_por_m2: parseFloat(valorPorM2.toFixed(2)),\n    prioridade: prioridade,\n    dados_completos: cidade !== \"Desconhecida\" && area > 0 && valorTotal > 0\n};"
       },
-      "id": "23c0fa11-3c25-46a5-b9ba-57918e25f187",
+      "id": "6757ae69-48cb-4980-a992-aed248242240",
       "name": "Cálculos e Regras (Sia)",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [528, 1192]
+      "position": [
+        288,
+        1872
+      ]
     },
     {
       "parameters": {
@@ -148,11 +173,14 @@
         },
         "options": {}
       },
-      "id": "a8f3c9d2-4e6b-4a8c-9d7e-8f2b1c3a5d6e",
+      "id": "2a7e45ee-3b71-47bf-a2c7-c42b6b0598e2",
       "name": "Dados Completos?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [640, 1192]
+      "position": [
+        512,
+        1872
+      ]
     },
     {
       "parameters": {
@@ -171,11 +199,14 @@
         },
         "options": {}
       },
-      "id": "b9e4d8f3-5f7c-4b9d-8e6f-9a1c2b4d5e7f",
+      "id": "b5812f6d-414a-4188-aa30-580b17338f8e",
       "name": "Retorna Erro Descrição Incompleta",
       "type": "n8n-nodes-base.set",
       "typeVersion": 2,
-      "position": [864, 1384]
+      "position": [
+        736,
+        1968
+      ]
     },
     {
       "parameters": {
@@ -188,11 +219,14 @@
           ]
         }
       },
-      "id": "2c3444c1-7d8c-4ca4-978c-865ffab85c34",
+      "id": "67410f65-7936-4609-ad3a-8df4c6425141",
       "name": "Prioridade Alta?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
-      "position": [864, 1096]
+      "position": [
+        736,
+        1776
+      ]
     },
     {
       "parameters": {
@@ -210,11 +244,14 @@
         },
         "options": {}
       },
-      "id": "c7ecf038-3add-4be1-a715-f6c442a54a53",
+      "id": "1edaf6d7-c6e9-4082-9da8-1d34043c1c9e",
       "name": "Mensagem Alta",
       "type": "n8n-nodes-base.set",
       "typeVersion": 2,
-      "position": [1088, 1000]
+      "position": [
+        960,
+        1680
+      ]
     },
     {
       "parameters": {
@@ -232,11 +269,14 @@
         },
         "options": {}
       },
-      "id": "e8720d92-8d67-43f5-84b4-f5eaa7fb1d36",
+      "id": "0d2d51d8-7dd1-4184-9148-76a7a4bf70cf",
       "name": "Mensagem Baixa",
       "type": "n8n-nodes-base.set",
       "typeVersion": 2,
-      "position": [1088, 1192]
+      "position": [
+        960,
+        1872
+      ]
     },
     {
       "parameters": {
@@ -347,11 +387,14 @@
         },
         "options": {}
       },
-      "id": "e1c41980-5557-4ea2-ad55-ff412defbad1",
+      "id": "65b7ba72-f5f9-40ad-8a16-74f26151c0c3",
       "name": "Salva Oportunidade",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4,
-      "position": [1200, 1192],
+      "position": [
+        1184,
+        1776
+      ],
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "pPOqlKgbeEgIIG6Z",
@@ -428,11 +471,14 @@
         },
         "options": {}
       },
-      "id": "c0126f0d-674d-4253-9702-4d3b5a684964",
+      "id": "006cd7c8-a155-432e-8483-21a108894fbd",
       "name": "Salva Log",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4,
-      "position": [1424, 1192],
+      "position": [
+        1408,
+        1776
+      ],
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "pPOqlKgbeEgIIG6Z",
@@ -447,15 +493,19 @@
           "string": [
             {
               "name": "status",
-              "value": "={{ $('Prioridade Alta?').item.json.status || $('Mensagem Baixa').item.json.status }}"
+              "value": "={{ $('Mensagem Alta').item.json.status || $('Mensagem Baixa').item.json.status }}"
             },
             {
               "name": "mensagem",
-              "value": "={{ $('Prioridade Alta?').item.json.sia_message || $('Mensagem Baixa').item.json.sia_message }}"
+              "value": "={{ $('Mensagem Alta').item.json.sia_message || $('Mensagem Baixa').item.json.sia_message }}"
             },
             {
               "name": "detalhes.cidade",
               "value": "={{ $('Cálculos e Regras (Sia)').item.json.cidade }}"
+            },
+            {
+              "name": "detalhes.prioridade",
+              "value": "={{ $('Mensagem Alta').item.json.prioridade }}"
             }
           ],
           "number": [
@@ -471,11 +521,14 @@
         },
         "options": {}
       },
-      "id": "4a1ac70b-0d81-474e-b739-838762880ab9",
+      "id": "57db6f13-b946-49e9-abbe-5cf446c6bb0d",
       "name": "Formata Resposta para o Frontend",
       "type": "n8n-nodes-base.set",
       "typeVersion": 2,
-      "position": [1648, 1192]
+      "position": [
+        1632,
+        1776
+      ]
     }
   ],
   "pinData": {},
@@ -654,7 +707,7 @@
     "errorWorkflow": "WQy7B6Wp1zjuyMmT",
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "d77bf3f3-f06b-4f71-b5d6-b9a5a30470db",
+  "versionId": "76c8d757-df6d-4aed-8c1d-b46379e40dc4",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "53cc4ed7dde0c3e635e5237450870ab066a6355748a99ee864381bfb4f84f2e9"
