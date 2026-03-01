@@ -14,8 +14,9 @@ export default function Home() {
   const [apiResponse, setApiResponse] = useState<ApiResponse | null>(null);
   const [showRegistrationModal, setShowRegistrationModal] = useState(false);
   const [pendingFormData, setPendingFormData] = useState<FormData | null>(null);
+  const [resubmitStep, setResubmitStep] = useState(0);
 
-  const { mutate: submitForm } = useSubmitLandForm();
+  const { mutate: submitForm, isPending: isSubmitting } = useSubmitLandForm();
   const { mutate: registerBroker, isPending: isRegistering } =
     useRegisterBroker();
 
@@ -39,10 +40,21 @@ export default function Home() {
       {
         onSuccess: () => {
           setShowRegistrationModal(false);
+          setResubmitStep(1);
+
+          setTimeout(() => setResubmitStep(2), 800);
+
           submitForm(pendingFormData, {
             onSuccess: (data) => {
-              setApiResponse(data);
-              setPendingFormData(null);
+              setResubmitStep(3);
+              setTimeout(() => {
+                setApiResponse(data);
+                setPendingFormData(null);
+                setTimeout(() => setResubmitStep(0), 2000);
+              }, 800);
+            },
+            onError: () => {
+              setResubmitStep(0);
             },
           });
         },
@@ -53,11 +65,13 @@ export default function Home() {
   const handleCancelRegistration = () => {
     setShowRegistrationModal(false);
     setPendingFormData(null);
+    setResubmitStep(0);
   };
 
   const handleNewSubmission = () => {
     setApiResponse(null);
     setPendingFormData(null);
+    setResubmitStep(0);
   };
 
   return (
@@ -99,7 +113,11 @@ export default function Home() {
         <div className="transition-all duration-500">
           {!apiResponse ? (
             <div className="animate-fade-in">
-              <LandForm onSuccess={handleFormSuccess} />
+              <LandForm
+                onSuccess={handleFormSuccess}
+                externalPending={isSubmitting}
+                externalStep={resubmitStep}
+              />
             </div>
           ) : (
             <div className="animate-fade-in">
