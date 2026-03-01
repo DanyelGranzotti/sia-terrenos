@@ -1,0 +1,192 @@
+{
+  "name": "Sub-Workflow: Verifica Corretor",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a13a49df-b57e-4e53-a9a2-0c7599ab13da",
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1,
+      "position": [
+        1536,
+        672
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1hY6NczAFT_3oSg8VCzQDXMqwTuJsb4asSVFeOmlWGcg",
+          "mode": "list",
+          "cachedResultName": "Desafio Seazone",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hY6NczAFT_3oSg8VCzQDXMqwTuJsb4asSVFeOmlWGcg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Corretores",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hY6NczAFT_3oSg8VCzQDXMqwTuJsb4asSVFeOmlWGcg/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "E-mail",
+              "lookupValue": "={{ $json.body.email }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c943f6ef-4e98-4f28-96b9-ec7e124d483c",
+      "name": "Verifica se já Existe",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        1760,
+        672
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pPOqlKgbeEgIIG6Z",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cond-1",
+              "leftValue": "={{ $json['E-mail'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c5a072e8-2b76-4e98-b427-9001a1919380",
+      "name": "Corretor Novo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1984,
+        672
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assig-1",
+              "name": "cadastrado",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a6d74b3d-102b-48f2-8d29-9ffd5ac911ce",
+      "name": "Retorna Já Cadastrado",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2208,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assig-1",
+              "name": "cadastrado",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "55d67e5f-6f9d-4dad-a075-d166a28d3dc6",
+      "name": "Retorna Não Cadastrado",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2208,
+        576
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Verifica se já Existe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verifica se já Existe": {
+      "main": [
+        [
+          {
+            "node": "Corretor Novo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Corretor Novo?": {
+      "main": [
+        [
+          {
+            "node": "Retorna Não Cadastrado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Retorna Já Cadastrado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "128f8ef3-b94f-4bf9-8a51-23ef7845ddef",
+  "meta": {
+    "instanceId": "53cc4ed7dde0c3e635e5237450870ab066a6355748a99ee864381bfb4f84f2e9"
+  },
+  "id": "9frC38H9QvIibktC",
+  "tags": []
+}

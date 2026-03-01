@@ -1,0 +1,182 @@
+{
+  "name": "Workflow de Tratamento de Erros",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "ab922a5d-8b57-4846-afbf-0e96daf4ef24",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        672,
+        -272
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "Workflow",
+              "value": "={{ $json.execution.workflow.name }}"
+            },
+            {
+              "name": "Erro",
+              "value": "={{ $json.execution.error.message }}"
+            },
+            {
+              "name": "Nó da Falha",
+              "value": "={{ $json.execution.lastNodeExecuted }}"
+            },
+            {
+              "name": "URL de Execução",
+              "value": "={{ $json.execution.url }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "28be21de-6509-4d7c-83fc-dc7f8ab7057c",
+      "name": "Formata Dados do Erro",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        896,
+        -272
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1hY6NczAFT_3oSg8VCzQDXMqwTuJsb4asSVFeOmlWGcg",
+          "mode": "list",
+          "cachedResultName": "Desafio Seazone",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hY6NczAFT_3oSg8VCzQDXMqwTuJsb4asSVFeOmlWGcg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 943406871,
+          "mode": "list",
+          "cachedResultName": "Logs de Erros",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hY6NczAFT_3oSg8VCzQDXMqwTuJsb4asSVFeOmlWGcg/edit#gid=943406871"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Data/Hora": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}",
+            "Workflow": "={{ $json.Workflow }}",
+            "Nó da Falha": "={{ $json['Nó da Falha'] }}",
+            "Mensagem de Erro": "={{ $json.Erro }}",
+            "Link da Execução": "={{ $json['URL de Execução'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Data/Hora",
+              "displayName": "Data/Hora",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Workflow",
+              "displayName": "Workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nó da Falha",
+              "displayName": "Nó da Falha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Mensagem de Erro",
+              "displayName": "Mensagem de Erro",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Link da Execução",
+              "displayName": "Link da Execução",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "701eb6d0-302c-46bd-8a47-4ff0e828b42c",
+      "name": "Regista Erro na Planilha",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        1120,
+        -272
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pPOqlKgbeEgIIG6Z",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Formata Dados do Erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formata Dados do Erro": {
+      "main": [
+        [
+          {
+            "node": "Regista Erro na Planilha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "643f5653-c50b-498c-a2c5-9d3c619694f5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "53cc4ed7dde0c3e635e5237450870ab066a6355748a99ee864381bfb4f84f2e9"
+  },
+  "id": "WQy7B6Wp1zjuyMmT",
+  "tags": []
+}

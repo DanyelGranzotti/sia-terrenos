@@ -5,17 +5,59 @@ import { useState } from "react";
 import { FeatureCards } from "./components/FeatureCards";
 import { FeedbackCard } from "./components/FeedbackCard";
 import { LandForm } from "./components/LandForm";
-import { ApiResponse } from "./types";
+import { RegistrationModal } from "./components/RegistrationModal";
+import { useRegisterBroker } from "./hooks/useRegisterBroker";
+import { useSubmitLandForm } from "./hooks/useSubmitLandForm";
+import { ApiResponse, FormData } from "./types";
 
 export default function Home() {
   const [apiResponse, setApiResponse] = useState<ApiResponse | null>(null);
+  const [showRegistrationModal, setShowRegistrationModal] = useState(false);
+  const [pendingFormData, setPendingFormData] = useState<FormData | null>(null);
 
-  const handleFormSuccess = (response: ApiResponse) => {
-    setApiResponse(response);
+  const { mutate: submitForm } = useSubmitLandForm();
+  const { mutate: registerBroker, isPending: isRegistering } =
+    useRegisterBroker();
+
+  const handleFormSuccess = (response: ApiResponse, formData: FormData) => {
+    if (response.requerCadastro) {
+      setPendingFormData(formData);
+      setShowRegistrationModal(true);
+    } else {
+      setApiResponse(response);
+    }
+  };
+
+  const handleConfirmRegistration = () => {
+    if (!pendingFormData) return;
+
+    registerBroker(
+      {
+        nome: pendingFormData.nome,
+        email: pendingFormData.email,
+      },
+      {
+        onSuccess: () => {
+          setShowRegistrationModal(false);
+          submitForm(pendingFormData, {
+            onSuccess: (data) => {
+              setApiResponse(data);
+              setPendingFormData(null);
+            },
+          });
+        },
+      },
+    );
+  };
+
+  const handleCancelRegistration = () => {
+    setShowRegistrationModal(false);
+    setPendingFormData(null);
   };
 
   const handleNewSubmission = () => {
     setApiResponse(null);
+    setPendingFormData(null);
   };
 
   return (
@@ -70,6 +112,14 @@ export default function Home() {
         </div>
 
         {!apiResponse && <FeatureCards />}
+
+        <RegistrationModal
+          opened={showRegistrationModal}
+          onClose={handleCancelRegistration}
+          onConfirm={handleConfirmRegistration}
+          email={pendingFormData?.email || ""}
+          loading={isRegistering}
+        />
       </main>
 
       <footer className="w-full py-8 px-4 border-t border-slate-200 bg-white">

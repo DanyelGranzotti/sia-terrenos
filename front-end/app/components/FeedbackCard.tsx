@@ -1,7 +1,11 @@
 "use client";
 
 import { Badge, Button, Group, Paper, Stack, Text } from "@mantine/core";
-import { IconCheck, IconInfoCircle } from "@tabler/icons-react";
+import {
+  IconAlertCircle,
+  IconCheck,
+  IconInfoCircle,
+} from "@tabler/icons-react";
 import { ApiResponse } from "../types";
 import { capitalize, formatCurrency } from "../utils/formatters";
 
@@ -12,6 +16,7 @@ interface FeedbackCardProps {
 
 export function FeedbackCard({ response, onNewSubmission }: FeedbackCardProps) {
   const isSuccess = response.status === "success";
+  const requerCadastro = response.requerCadastro === true;
 
   return (
     <Paper shadow="lg" p="xl" radius="lg" className="max-w-2xl mx-auto">
@@ -19,12 +24,22 @@ export function FeedbackCard({ response, onNewSubmission }: FeedbackCardProps) {
         <Group justify="space-between" align="center">
           <Badge
             size="lg"
-            color={isSuccess ? "green" : "blue"}
+            color={isSuccess ? "green" : requerCadastro ? "orange" : "blue"}
             leftSection={
-              isSuccess ? <IconCheck size={16} /> : <IconInfoCircle size={16} />
+              isSuccess ? (
+                <IconCheck size={16} />
+              ) : requerCadastro ? (
+                <IconAlertCircle size={16} />
+              ) : (
+                <IconInfoCircle size={16} />
+              )
             }
           >
-            {isSuccess ? "Análise Concluída" : "Informação"}
+            {isSuccess
+              ? "Análise Concluída"
+              : requerCadastro
+                ? "Cadastro Necessário"
+                : "Informação"}
           </Badge>
         </Group>
 

@@ -59,7 +59,7 @@ services:
       - 3000:3000
     environment:
       - NODE_ENV=production
-      - WEBHOOK_URL=http://n8n:5678/webhook/sia-terrenos
+      - WEBHOOK_URL=http://n8n:5678/webhook
     depends_on:
       - postgres
       - n8n

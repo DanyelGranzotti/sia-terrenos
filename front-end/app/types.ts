@@ -11,8 +11,18 @@ export type FormData = z.infer<typeof formSchema>;
 export interface ApiResponse {
   status: "success" | "info";
   mensagem: string;
+  requerCadastro?: boolean;
   detalhes?: {
     cidade: string;
     valor_por_m2: number;
   };
+}
+
+export interface RegistrationData {
+  nome: string;
+  email: string;
+}
+
+export interface RegistrationResponse {
+  cadastrado: boolean;
 }

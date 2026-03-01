@@ -16,8 +16,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const webhookUrl =
-      process.env.WEBHOOK_URL || process.env.NEXT_PUBLIC_WEBHOOK_URL;
+    const webhookUrl = `${process.env.WEBHOOK_URL}/sia-terrenos`;
 
     if (!webhookUrl) {
       console.error("WEBHOOK_URL não está configurada");
@@ -39,6 +38,7 @@ export async function POST(request: NextRequest) {
     });
 
     if (!n8nResponse.ok) {
+      console.error(`N8N retornou status ${n8nResponse.status}`);
       throw new Error(`N8N retornou status ${n8nResponse.status}`);
     }
 

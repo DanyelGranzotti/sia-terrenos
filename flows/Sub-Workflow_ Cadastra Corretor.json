@@ -1,0 +1,308 @@
+{
+  "name": "Sub-Workflow: Cadastra Corretor",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cond-1",
+              "leftValue": "={{ $json['E-mail'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3e62e9c4-dbf7-4fb8-8bc7-07e6a1064621",
+      "name": "Corretor Cadastrado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        336,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assig-1",
+              "name": "cadastrado",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "490c2c5f-04d2-4fca-a46e-a9c771d12d8d",
+      "name": "Retorna Cadastrado",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        784,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1hY6NczAFT_3oSg8VCzQDXMqwTuJsb4asSVFeOmlWGcg",
+          "mode": "list",
+          "cachedResultName": "Desafio Seazone",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hY6NczAFT_3oSg8VCzQDXMqwTuJsb4asSVFeOmlWGcg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Corretores",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hY6NczAFT_3oSg8VCzQDXMqwTuJsb4asSVFeOmlWGcg/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "E-mail",
+              "lookupValue": "={{ $json.body.email }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a5e4c996-bddc-48e0-9fe4-7a24c3b77bbf",
+      "name": "Busca Corretor",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        112,
+        288
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pPOqlKgbeEgIIG6Z",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1hY6NczAFT_3oSg8VCzQDXMqwTuJsb4asSVFeOmlWGcg",
+          "mode": "list",
+          "cachedResultName": "Desafio Seazone",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hY6NczAFT_3oSg8VCzQDXMqwTuJsb4asSVFeOmlWGcg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Corretores",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hY6NczAFT_3oSg8VCzQDXMqwTuJsb4asSVFeOmlWGcg/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Data de Cadastro": "={{ $now.toFormat('yyyy-MM-dd HH:mm') }}",
+            "E-mail": "={{ $('Webhook').item.json.body.email }}",
+            "Nome": "={{ $('Webhook').item.json.body.nome }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Nome",
+              "displayName": "Nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "E-mail",
+              "displayName": "E-mail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Data de Cadastro",
+              "displayName": "Data de Cadastro",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "86ddb713-151e-4a4e-ad2f-cfac2e53db3c",
+      "name": "Cadastra Corretor",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        560,
+        384
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pPOqlKgbeEgIIG6Z",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cadastrar-corretor",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -112,
+        288
+      ],
+      "id": "d0e6e756-1db4-44f2-9c83-6012adb30e03",
+      "name": "Webhook",
+      "webhookId": "c1d1abda-1432-4837-bbed-75597e701c24"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "E-mail já cadastrado ",
+        "options": {
+          "responseCode": 409
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        560,
+        192
+      ],
+      "id": "db5475e6-76fc-440b-9bb4-8a5e903f9307",
+      "name": "Responde Conflito"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {
+          "responseCode": 201
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1008,
+        384
+      ],
+      "id": "ea0e78f9-fab3-4d49-9b92-950fdda362fe",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Corretor Cadastrado?": {
+      "main": [
+        [
+          {
+            "node": "Responde Conflito",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cadastra Corretor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retorna Cadastrado": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca Corretor": {
+      "main": [
+        [
+          {
+            "node": "Corretor Cadastrado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cadastra Corretor": {
+      "main": [
+        [
+          {
+            "node": "Retorna Cadastrado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Busca Corretor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "WQy7B6Wp1zjuyMmT",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "ddf7eddc-e15b-4ee4-b4e7-ddc2c242c5a5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "53cc4ed7dde0c3e635e5237450870ab066a6355748a99ee864381bfb4f84f2e9"
+  },
+  "id": "Maw0aQ4ou84tpl5j",
+  "tags": []
+}

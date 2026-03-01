@@ -1,0 +1,664 @@
+{
+  "name": "Workflow Principal: Expansão de Terrenos",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.cadastrado }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "05952381-fb56-4934-a04a-f8a62de6add0",
+      "name": "Corretor Cadastrado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [-48, 1344]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "status",
+              "value": "info"
+            },
+            {
+              "name": "mensagem",
+              "value": "Por favor, forneça seu e-mail para cadastro antes de realizar análises."
+            }
+          ],
+          "boolean": [
+            {
+              "name": "requerCadastro",
+              "value": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d6520cae-e7e3-4221-8a57-634143e342ad",
+      "name": "Retorna Requer Cadastro",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [240, 1488]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sia-terrenos",
+        "responseMode": "lastNode",
+        "responseCode": 201,
+        "options": {}
+      },
+      "id": "1ac20273-90a5-4c86-8389-ecbd0c5da97f",
+      "name": "Webhook (Recebe Formulário)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [-496, 1340],
+      "webhookId": "6c168575-8c38-42b3-845e-136ff2da3f2a"
+    },
+    {
+      "parameters": {
+        "workflowId": "9frC38H9QvIibktC",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "7927bbbc-cfe8-4b6b-9be9-fb329360b7da",
+      "name": "Verifica Identidade (Sub-Workflow)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1,
+      "position": [-272, 1340]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Extraia os dados da descrição do terreno abaixo.\nDescrição: {{ $('Webhook (Recebe Formulário)').item.json.body.descricao }}\nRetorne APENAS um JSON no formato:\n{\"cidade\": \"Nome da Cidade\", \"area_m2\": 0, \"valor_total\": 0}",
+        "hasOutputParser": true
+      },
+      "id": "17d4eae1-2689-4be3-8ddb-14f29d8d4821",
+      "name": "Basic LLM Chain",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [176, 1088]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "effdfaa4-6f01-46a3-a936-f77d841113ac",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [184, 1312],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "wGouvYKFKoCV2Lkz",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"cidade\": \"Nome\",\n  \"area_m2\": 0,\n  \"valor_total\": 0\n}"
+      },
+      "id": "a754929c-efe6-4ca3-9c72-06d2093a8f49",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [312, 1312]
+    },
+    {
+      "parameters": {
+        "jsCode": "const dadosIA = $input.first().json.output;\n\nconst cidade = dadosIA.cidade || \"Desconhecida\";\nconst area = Number(dadosIA.area_m2) || 0;\nconst valorTotal = Number(dadosIA.valor_total) || 0;\n\nlet valorPorM2 = 0;\nif (area > 0) {\n    valorPorM2 = valorTotal / area;\n}\n\nconst cidadesPrioridade = [\"florianópolis\", \"florianopolis\", \"itapema\", \"bombinhas\", \"balneário camboriú\", \"balneario camboriu\"];\nconst cidadeFormatada = cidade.toLowerCase().trim();\n\nlet prioridade = \"Baixa\";\nif (cidadesPrioridade.includes(cidadeFormatada)) {\n    prioridade = \"Alta\";\n}\n\nreturn {\n    cidade: cidade,\n    area_m2: area,\n    valor_total: valorTotal,\n    valor_por_m2: parseFloat(valorPorM2.toFixed(2)),\n    prioridade: prioridade,\n    dados_completos: cidade !== \"Desconhecida\" && area > 0 && valorTotal > 0\n};"
+      },
+      "id": "23c0fa11-3c25-46a5-b9ba-57918e25f187",
+      "name": "Cálculos e Regras (Sia)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [528, 1192]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cond-1",
+              "leftValue": "={{ $json.dados_completos }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a8f3c9d2-4e6b-4a8c-9d7e-8f2b1c3a5d6e",
+      "name": "Dados Completos?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [640, 1192]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "status",
+              "value": "info"
+            },
+            {
+              "name": "mensagem",
+              "value": "A descrição não contém todas as informações necessárias. Por favor, informe a cidade, área (em m²) e valor total do terreno de forma clara."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b9e4d8f3-5f7c-4b9d-8e6f-9a1c2b4d5e7f",
+      "name": "Retorna Erro Descrição Incompleta",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [864, 1384]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.prioridade }}",
+              "value2": "Alta"
+            }
+          ]
+        }
+      },
+      "id": "2c3444c1-7d8c-4ca4-978c-865ffab85c34",
+      "name": "Prioridade Alta?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [864, 1096]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "sia_message",
+              "value": "Excelente! Já encaminhei sua proposta para nosso time de expansão."
+            },
+            {
+              "name": "status",
+              "value": "success"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c7ecf038-3add-4be1-a715-f6c442a54a53",
+      "name": "Mensagem Alta",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [1088, 1000]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "sia_message",
+              "value": "No momento não estamos operando nesta região, mas guardaremos seu contato."
+            },
+            {
+              "name": "status",
+              "value": "info"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e8720d92-8d67-43f5-84b4-f5eaa7fb1d36",
+      "name": "Mensagem Baixa",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [1088, 1192]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1hY6NczAFT_3oSg8VCzQDXMqwTuJsb4asSVFeOmlWGcg",
+          "mode": "list",
+          "cachedResultName": "Desafio Seazone",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hY6NczAFT_3oSg8VCzQDXMqwTuJsb4asSVFeOmlWGcg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 632782267,
+          "mode": "list",
+          "cachedResultName": "Oportunidades",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hY6NczAFT_3oSg8VCzQDXMqwTuJsb4asSVFeOmlWGcg/edit#gid=632782267"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "E-mail do Corretor": "={{ $('Webhook (Recebe Formulário)').item.json.body.email }}",
+            "Cidade": "={{ $('Cálculos e Regras (Sia)').item.json.cidade }}",
+            "Área (m2)": "={{ $('Cálculos e Regras (Sia)').item.json.area_m2 }}",
+            "Valor": "={{ $('Cálculos e Regras (Sia)').item.json.valor_total }}",
+            "Valor/m2": "={{ $('Cálculos e Regras (Sia)').item.json.valor_por_m2 }}",
+            "Prioridade": "={{ $('Cálculos e Regras (Sia)').item.json.prioridade }}",
+            "Decisão Sia": "={{ $json.sia_message }}",
+            "Data": "={{ $now.toFormat('yyyy-MM-dd HH:mm') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "E-mail do Corretor",
+              "displayName": "E-mail do Corretor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Cidade",
+              "displayName": "Cidade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Área (m2)",
+              "displayName": "Área (m2)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Valor",
+              "displayName": "Valor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Valor/m2",
+              "displayName": "Valor/m2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Prioridade",
+              "displayName": "Prioridade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Decisão Sia",
+              "displayName": "Decisão Sia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Data",
+              "displayName": "Data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "e1c41980-5557-4ea2-ad55-ff412defbad1",
+      "name": "Salva Oportunidade",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [1200, 1192],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pPOqlKgbeEgIIG6Z",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1hY6NczAFT_3oSg8VCzQDXMqwTuJsb4asSVFeOmlWGcg",
+          "mode": "list",
+          "cachedResultName": "Desafio Seazone",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hY6NczAFT_3oSg8VCzQDXMqwTuJsb4asSVFeOmlWGcg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1395918987,
+          "mode": "list",
+          "cachedResultName": "Logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hY6NczAFT_3oSg8VCzQDXMqwTuJsb4asSVFeOmlWGcg/edit#gid=1395918987"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Data/Hora": "={{ $now.toFormat('yyyy-MM-dd HH:mm') }}",
+            "E-mail": "={{ $('Webhook (Recebe Formulário)').item.json.body.email }}",
+            "Input Original": "={{ $('Webhook (Recebe Formulário)').item.json.body.descricao }}",
+            "Decisão da IA": "={{ $json['Decisão Sia'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Data/Hora",
+              "displayName": "Data/Hora",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "E-mail",
+              "displayName": "E-mail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Input Original",
+              "displayName": "Input Original",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Decisão da IA",
+              "displayName": "Decisão da IA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "c0126f0d-674d-4253-9702-4d3b5a684964",
+      "name": "Salva Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [1424, 1192],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pPOqlKgbeEgIIG6Z",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "status",
+              "value": "={{ $('Prioridade Alta?').item.json.status || $('Mensagem Baixa').item.json.status }}"
+            },
+            {
+              "name": "mensagem",
+              "value": "={{ $('Prioridade Alta?').item.json.sia_message || $('Mensagem Baixa').item.json.sia_message }}"
+            },
+            {
+              "name": "detalhes.cidade",
+              "value": "={{ $('Cálculos e Regras (Sia)').item.json.cidade }}"
+            }
+          ],
+          "number": [
+            {
+              "name": "detalhes.area_m2",
+              "value": "={{ $('Cálculos e Regras (Sia)').item.json.area_m2 }}"
+            },
+            {
+              "name": "detalhes.valor_por_m2",
+              "value": "={{ $('Cálculos e Regras (Sia)').item.json.valor_por_m2 }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4a1ac70b-0d81-474e-b739-838762880ab9",
+      "name": "Formata Resposta para o Frontend",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [1648, 1192]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Corretor Cadastrado?": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Retorna Requer Cadastro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook (Recebe Formulário)": {
+      "main": [
+        [
+          {
+            "node": "Verifica Identidade (Sub-Workflow)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verifica Identidade (Sub-Workflow)": {
+      "main": [
+        [
+          {
+            "node": "Corretor Cadastrado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Cálculos e Regras (Sia)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cálculos e Regras (Sia)": {
+      "main": [
+        [
+          {
+            "node": "Dados Completos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados Completos?": {
+      "main": [
+        [
+          {
+            "node": "Prioridade Alta?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Retorna Erro Descrição Incompleta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prioridade Alta?": {
+      "main": [
+        [
+          {
+            "node": "Mensagem Alta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mensagem Baixa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensagem Alta": {
+      "main": [
+        [
+          {
+            "node": "Salva Oportunidade",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensagem Baixa": {
+      "main": [
+        [
+          {
+            "node": "Salva Oportunidade",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salva Oportunidade": {
+      "main": [
+        [
+          {
+            "node": "Salva Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salva Log": {
+      "main": [
+        [
+          {
+            "node": "Formata Resposta para o Frontend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "WQy7B6Wp1zjuyMmT",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "d77bf3f3-f06b-4f71-b5d6-b9a5a30470db",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "53cc4ed7dde0c3e635e5237450870ab066a6355748a99ee864381bfb4f84f2e9"
+  },
+  "id": "MTvcMpEQcYJLwm9X",
+  "tags": []
+}

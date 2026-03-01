@@ -7,7 +7,7 @@ import { useSubmitLandForm } from "../hooks/useSubmitLandForm";
 import { ApiResponse, FormData, formSchema } from "../types";
 
 interface LandFormProps {
-  onSuccess: (response: ApiResponse) => void;
+  onSuccess: (response: ApiResponse, formData: FormData) => void;
 }
 
 export function LandForm({ onSuccess }: LandFormProps) {
@@ -38,8 +38,10 @@ export function LandForm({ onSuccess }: LandFormProps) {
   const handleSubmit = (values: FormData) => {
     mutate(values, {
       onSuccess: (data) => {
-        onSuccess(data);
-        form.reset();
+        onSuccess(data, values);
+        if (!data.requerCadastro) {
+          form.reset();
+        }
       },
     });
   };
