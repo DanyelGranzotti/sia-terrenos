@@ -16,10 +16,7 @@
       "name": "Corretor Cadastrado?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
-      "position": [
-        -288,
-        2020
-      ]
+      "position": [-288, 2020]
     },
     {
       "parameters": {
@@ -48,10 +45,7 @@
       "name": "Retorna Requer Cadastro",
       "type": "n8n-nodes-base.set",
       "typeVersion": 2,
-      "position": [
-        0,
-        2168
-      ]
+      "position": [0, 2168]
     },
     {
       "parameters": {
@@ -65,10 +59,7 @@
       "name": "Webhook (Recebe Formulário)",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1,
-      "position": [
-        -736,
-        2020
-      ],
+      "position": [-736, 2020],
       "webhookId": "6c168575-8c38-42b3-845e-136ff2da3f2a"
     },
     {
@@ -82,10 +73,7 @@
       "name": "Verifica Identidade (Sub-Workflow)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1,
-      "position": [
-        -512,
-        2020
-      ]
+      "position": [-512, 2020]
     },
     {
       "parameters": {
@@ -97,10 +85,7 @@
       "name": "Basic LLM Chain",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.4,
-      "position": [
-        -64,
-        1768
-      ]
+      "position": [-64, 1768]
     },
     {
       "parameters": {
@@ -111,10 +96,7 @@
       "name": "Google Gemini Chat Model",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
-      "position": [
-        -56,
-        1992
-      ],
+      "position": [-56, 1992],
       "credentials": {
         "googlePalmApi": {
           "id": "wGouvYKFKoCV2Lkz",
@@ -130,10 +112,7 @@
       "name": "Structured Output Parser",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
-      "position": [
-        72,
-        1992
-      ]
+      "position": [72, 1992]
     },
     {
       "parameters": {
@@ -143,10 +122,7 @@
       "name": "Cálculos e Regras (Sia)",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [
-        288,
-        1872
-      ]
+      "position": [288, 1872]
     },
     {
       "parameters": {
@@ -177,10 +153,7 @@
       "name": "Dados Completos?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [
-        512,
-        1872
-      ]
+      "position": [512, 1872]
     },
     {
       "parameters": {
@@ -203,10 +176,7 @@
       "name": "Retorna Erro Descrição Incompleta",
       "type": "n8n-nodes-base.set",
       "typeVersion": 2,
-      "position": [
-        736,
-        1968
-      ]
+      "position": [736, 1968]
     },
     {
       "parameters": {
@@ -223,10 +193,7 @@
       "name": "Prioridade Alta?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
-      "position": [
-        736,
-        1776
-      ]
+      "position": [736, 1776]
     },
     {
       "parameters": {
@@ -248,10 +215,7 @@
       "name": "Mensagem Alta",
       "type": "n8n-nodes-base.set",
       "typeVersion": 2,
-      "position": [
-        960,
-        1680
-      ]
+      "position": [960, 1680]
     },
     {
       "parameters": {
@@ -273,10 +237,7 @@
       "name": "Mensagem Baixa",
       "type": "n8n-nodes-base.set",
       "typeVersion": 2,
-      "position": [
-        960,
-        1872
-      ]
+      "position": [960, 1872]
     },
     {
       "parameters": {
@@ -391,10 +352,7 @@
       "name": "Salva Oportunidade",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4,
-      "position": [
-        1184,
-        1776
-      ],
+      "position": [1184, 1776],
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "pPOqlKgbeEgIIG6Z",
@@ -475,10 +433,7 @@
       "name": "Salva Log",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4,
-      "position": [
-        1408,
-        1776
-      ],
+      "position": [1408, 1776],
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "pPOqlKgbeEgIIG6Z",
@@ -493,11 +448,11 @@
           "string": [
             {
               "name": "status",
-              "value": "={{ $('Mensagem Alta').item.json.status || $('Mensagem Baixa').item.json.status }}"
+              "value": "={{ $if($('Mensagem Alta').isExecuted, $('Mensagem Alta').item.json.status, $('Mensagem Baixa').item.json.status) }}"
             },
             {
               "name": "mensagem",
-              "value": "={{ $('Mensagem Alta').item.json.sia_message || $('Mensagem Baixa').item.json.sia_message }}"
+              "value": "={{ $if($('Mensagem Alta').isExecuted, $('Mensagem Alta').item.json.sia_message, $('Mensagem Baixa').item.json.sia_message) }}"
             },
             {
               "name": "detalhes.cidade",
@@ -505,7 +460,7 @@
             },
             {
               "name": "detalhes.prioridade",
-              "value": "={{ $('Mensagem Alta').item.json.prioridade }}"
+              "value": "={{ $('Cálculos e Regras (Sia)').item.json.prioridade }}"
             }
           ],
           "number": [
@@ -525,10 +480,7 @@
       "name": "Formata Resposta para o Frontend",
       "type": "n8n-nodes-base.set",
       "typeVersion": 2,
-      "position": [
-        1632,
-        1776
-      ]
+      "position": [1632, 1776]
     }
   ],
   "pinData": {},
